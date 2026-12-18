@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小石家 TV · 焦點練習</title>
+<style>
+*{box-sizing:border-box}body{font:clamp(16px,1.6vw,28px)/1.5 system-ui;color:#f1f6ff;background:radial-gradient(ellipse at 90% 0,#204656,transparent 62%),#0b1321;margin:0;min-height:100vh;display:grid;place-items:center}main{width:min(88%,1500px);padding:5vh 0}header,footer{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}small,footer{color:#b5c9d6;font-size:.82em}h1{font-size:1.3em;margin:0}h2{font-size:clamp(27px,3.6vw,66px);margin:5vh 0 3vh;letter-spacing:.03em}section{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,34px);margin-bottom:5vh}button,dialog{font:inherit;color:inherit;border:1px solid #ffffff24;background:#18283a;border-radius:18px;text-align:left;padding:1.2em;cursor:pointer}button{min-width:0}button:focus{outline:4px solid #86ffdd;outline-offset:4px;background:#174249}b{display:block;font-size:1.25em}svg{display:block;width:100%;height:clamp(50px,9vh,135px);margin:1em 0;color:#82e5d1}dialog{color:white;max-width:min(90vw,30em);cursor:auto}dialog::backdrop{background:#050e1cce}dialog button{padding:.45em 1em}output{color:#86ffdd}label{cursor:pointer}input{accent-color:#86ffdd} @media(max-width:680px){section{grid-template-columns:repeat(2,1fr)}button{padding:.75em}h2{margin:3vh 0}svg{margin:.5em 0}b{font-size:1.05em}}
+#result{display:block;min-height:1.7em;color:#86ffdd;margin-top:1em;font-size:.92em}
+#result[data-ok="false"]{color:#ffb296}
+@media(max-height:760px) and (min-width:681px){main{padding:2vh 0}h2{margin:2vh 0}section{margin-bottom:3vh}svg{margin:.4em 0}section button{padding:.85em}}
+@media(max-width:680px){main{padding:3vh 0}section{margin-bottom:2em}footer{gap:.7em}svg{height:38px}}
+</style>
+<main><header><h1>小石家 TV</h1><small>遙控器練習　/　模擬資料</small></header>
+<h2>返回時，還在原來的位置嗎？</h2><section aria-label="首頁項目"></section>
+<footer><span>方向鍵移動　Enter 開啟　Esc 返回</span><label><input type="checkbox" id="bug"> 模擬返回錯位</label><output aria-live="polite">選取第 1 項</output></footer><div role="status" id="result">試試第 6 項，開啟後返回，再切換錯位模式。</div></main>
+<dialog aria-labelledby="detail"><b id="detail"></b><p></p><button autofocus>返回首頁</button></dialog>
+<script>
+const grid=document.querySelector('section'), modal=document.querySelector('dialog'),out=document.querySelector('output'),bug=document.querySelector('#bug')
+const items=[
+['影音','繼續觀看','M30 9H90V49H30Z M54 19L71 29L54 39Z','上次播放停在 12 分 06 秒。'],
+['音樂','今日歌單','M48 41V15L82 8V35M48 41a9 6 0 1 1-1-3M82 35a9 6 0 1 1-1-3','午後歌單共有 12 首。'],
+['應用程式','常用工具','M35 7h19v19H35Z M66 7h19v19H66Z M35 35h19v19H35Z M66 35h19v19H66Z','這裡示範進入應用程式清單。'],
+['台股','日盤 · 模擬','M3 42L21 31L38 39L61 20L79 29L100 12L117 18','模擬走勢，未連接交易所。'],
+['美股','盤中 · 模擬','M3 15L17 21L36 11L61 36L79 28L97 43L117 33','模擬走勢，未連接交易所。'],
+['加密市場','24H · 模擬','M3 42L25 34L48 45L62 27L74 35L92 8L117 21','24 小時走勢只用來測試文字顯示。']]
+const result=document.querySelector("#result")
+let selected=0,origin=0
+const cards=items.map(([name,caption,path,detail],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<small>0'+(i+1)+'　'+caption+'</small><svg aria-hidden="true" viewBox="0 0 120 60"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="'+path+'"/></svg><b>'+name+'</b>'
+ b.onfocus=()=>{selected=i;out.textContent='選取第 '+(i+1)+' 項'}
+ b.onclick=()=>{origin=i;b.focus();modal.querySelector('b').textContent=name;modal.querySelector('p').textContent=detail;modal.showModal()}
+ grid.append(b);return b
+})
+modal.querySelector('button').onclick=()=>modal.close()
+modal.onclose=()=>{
+ cards[bug.checked?0:origin].focus()
+ const actual=cards.indexOf(document.activeElement)
+ const ok=actual===origin
+ result.dataset.ok=String(ok)
+ result.textContent='開啟 '+(origin+1)+' → 返回 '+(actual<0?'焦點遺失':actual+1)+'　'+(ok?(bug.checked?'位置相同，請改試第 2–6 項':'位置正確'):'位置錯誤')
+ out.textContent=ok?'回到第 '+(actual+1)+' 項':'錯位 '+(origin+1)+' → '+(actual+1)
+}
+bug.onchange=()=>{
+ result.removeAttribute('data-ok')
+ result.textContent=bug.checked?'錯位模式已開啟，試試第 6 項。':'已恢復正常模式。'
+ cards[selected].focus()
+}
+grid.onkeydown=e=>{
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length,x=selected%cols
+ const step={ArrowLeft:x?-1:0,ArrowRight:x<cols-1?1:0,ArrowDown:cols,ArrowUp:-cols}[e.key]
+ cards[selected+step]?.focus()
+}
+cards[0].focus()
+</script></html>

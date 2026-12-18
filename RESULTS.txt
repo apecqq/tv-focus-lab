@@ -1,0 +1,8 @@
+Chrome 157.0.8103.38
+1920 1080 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+1280 720 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+681 720 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+680 720 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+390 844 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+320 640 24 arrows, 6 returns, 6 fault-mode cases, resize and up, overflow checks PASS
+[exit status 0]
